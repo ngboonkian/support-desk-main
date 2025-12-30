@@ -21,7 +21,13 @@ class CommentForm(forms.ModelForm):
         }
 
 class TicketStatusForm(forms.ModelForm):
+    assigned_to = forms.ModelChoiceField(
+        queryset=CustomUser.objects.filter(is_support_staff=True),
+        required=False,
+        label="Assign To"
+    )
+
     class Meta:
         model = Ticket
-        fields = ('status', 'priority')
+        fields = ('status', 'priority', 'assigned_to')
 

@@ -19,24 +19,44 @@
       </div>
     </div>
 
-    <h3>Conversation</h3>
-    {% for comment in ticket.comments.all %}
+    <h3>Activity</h3>
+    {% for item in activity_stream %}
+    {% if item.ticket %}
+    {# This is a TicketLog (it has a ticket field, Comment also has ticket but we can check class or attributes) #}
+    {% if item.action_type %}
+    {# It is a Log #}
+    <div
+      style="margin-bottom: 1rem; padding: 0.5rem 0; border-bottom: 1px solid #eee; color: #555; font-size: 0.95rem;">
+      <strong style="color: #333;">{{ item.user.username }}</strong>
+      {% if item.action_type == 'STATUS' %}
+      changed status from <strong>{{ item.old_value }}</strong> to <strong>{{ item.new_value }}</strong>
+      {% elif item.action_type == 'PRIORITY' %}
+      changed priority from <strong>{{ item.old_value }}</strong> to <strong>{{ item.new_value }}</strong>
+      {% elif item.action_type == 'ASSIGN' %}
+      assigned ticket to <strong>{{ item.new_value }}</strong> (was {{ item.old_value }})
+      {% endif %}
+      <span style="color: #999; font-size: 0.85rem; margin-left: 5px;">{{ item.created_at|date:"M d, H:i" }}</span>
+    </div>
+    {% else %}
+    {# It is a Comment #}
     <div class="card"
-      style="margin-bottom: 1rem; {% if comment.author.is_support_staff %}border-left: 4px solid #667eea;{% endif %}">
+      style="margin-bottom: 1rem; {% if item.author.is_support_staff %}border-left: 4px solid #667eea;{% endif %}">
       <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
         <strong>
-          {{ comment.author.username }}
-          {% if comment.author.is_support_staff %}
+          {{ item.author.username }}
+          {% if item.author.is_support_staff %}
           <span
             style="background: #667eea; color: white; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; margin-left: 5px;">STAFF</span>
           {% endif %}
         </strong>
-        <span style="color: #999; font-size: 0.85rem;">{{ comment.created_at|date:"M d, H:i" }}</span>
+        <span style="color: #999; font-size: 0.85rem;">{{ item.created_at|date:"M d, H:i" }}</span>
       </div>
-      <div>{{ comment.text|linebreaks }}</div>
+      <div>{{ item.text|linebreaks }}</div>
     </div>
+    {% endif %}
+    {% endif %}
     {% empty %}
-    <p style="color: #777; font-style: italic;">No comments yet.</p>
+    <p style="color: #777; font-style: italic;">No activity yet.</p>
     {% endfor %}
 
     <div class="card" style="margin-top: 2rem;">
